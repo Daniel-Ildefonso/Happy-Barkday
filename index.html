@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Barkday Daisy</title>
+<meta name="claude:search" content="A birthday surprise website for a friend. It opens on a locked screen with a coded message to decode, then a gift box to tap open, balloons to pop, a birthday note that types itself out, a cake whose candles you blow out to play the birthday song, a music playlist player and a photo strip. Teal, purple and light blue with paw prints, like an interactive digital birthday card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f7f6,#1b1430);--card:light-dark(#ffffff,#2a2048);--ink:light-dark(#1d1838,#f2eefe);--soft:light-dark(#5b5677,#c3bbe0);--teal:#14b8a6;--purple:#8b5cf6;--sky:#7cc4f2;--line:light-dark(#d5ecea,#3d3263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.code{font-family:Fredoka,Nunito,sans-serif}
+button{font-size:18px;font-weight:700;border:0;border-radius:14px;min-height:48px;padding:0 22px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.grad{background:linear-gradient(90deg,var(--teal),var(--sky),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.paws{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.paw{position:absolute;width:34px;opacity:.3;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-18px) rotate(12deg)}}
+main{position:relative;z-index:1}
+.screen{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="paws" id="paws"></div>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50"></canvas>
+
+<style>
+#back{position:fixed;top:14px;left:14px;z-index:60;background:var(--card);color:var(--purple);border:2px solid var(--line);font-size:16px;min-height:44px;padding:0 16px;box-shadow:0 6px 18px rgb(29 24 56/.15)}
+</style>
+<button id="back" class="hide" type="button">← Back to the code</button>
+<main>
+<!-- 1. LOCK -->
+<style>
+.box{width:min(100%,460px);background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 20px 60px rgb(139 92 246/.25);border:3px solid var(--teal)}
+.lockicon{width:76px;height:76px;margin:0 auto 6px;animation:wiggle 2.5s ease-in-out infinite}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-10deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+.box h1{font-size:34px;line-height:1.1;margin:4px 0 6px}
+.box p{color:var(--soft);margin:0 0 18px}
+.code{font-size:21px;font-weight:700;letter-spacing:.06em;word-spacing:.25em;background:linear-gradient(135deg,rgb(20 184 166/.15),rgb(124 196 242/.2),rgb(139 92 246/.15));border-radius:16px;padding:16px 12px;margin-bottom:18px;animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgb(139 92 246/.25)}}
+input{width:100%;font:16px Nunito,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;text-transform:uppercase}
+input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 4px rgb(139 92 246/.2)}
+.go{width:100%;margin-top:12px;color:#fff;background:linear-gradient(90deg,var(--teal),var(--sky),var(--purple))}
+.link{margin-top:10px;background:none;color:var(--purple);font-size:16px}
+#msg{min-height:26px;margin-top:10px;font-weight:700}
+#hint{color:var(--soft);font-size:15px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+<section class="screen" id="lock">
+  <form class="box" id="form">
+    <svg class="lockicon" viewBox="0 0 72 72" aria-hidden="true"><rect x="12" y="30" width="48" height="36" rx="10" fill="#8b5cf6"/><path d="M22 30V22a14 14 0 0 1 28 0v8" fill="none" stroke="#14b8a6" stroke-width="7" stroke-linecap="round"/><circle cx="36" cy="46" r="5" fill="#fff"/><rect x="34" y="48" width="4" height="9" rx="2" fill="#fff"/></svg>
+    <h1 class="grad">Classified file for Daisy</h1>
+    <p>To open your birthday surprise, crack the code below.</p>
+    <div class="code" aria-label="Coded message">DOZDBV UHPHPEHU WKH JRDW</div>
+    <label for="ans" style="position:absolute;left:-9999px">Your answer</label>
+    <input id="ans" autocomplete="off" placeholder="Type the decoded message">
+    <button class="go" type="submit">Unlock 🔓</button>
+    <div id="msg" role="status"></div>
+    <button class="link" type="button" id="hintbtn">Need a hint?</button>
+    <div id="hint"></div>
+  </form>
+</section>
+
+<!-- 2. GIFT BOX -->
+<style>
+#giftScreen{text-align:center}
+#giftScreen h2{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:0 0 6px}
+#giftScreen p{color:var(--soft);margin:0 0 26px}
+.present{background:none;padding:0;width:220px;height:220px;position:relative;animation:bounce 1.4s ease-in-out infinite;border-radius:0}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(-3deg)}}
+.present .base{position:absolute;left:20px;right:20px;bottom:0;height:140px;background:var(--purple);border-radius:12px}
+.present .lid{position:absolute;left:8px;right:8px;top:48px;height:42px;background:var(--teal);border-radius:10px;transition:transform .8s cubic-bezier(.3,1.6,.5,1),opacity .8s}
+.present .rib{position:absolute;left:50%;width:28px;margin-left:-14px;top:48px;bottom:0;background:var(--sky)}
+.present .bow{position:absolute;left:50%;top:6px;width:90px;margin-left:-45px;transition:transform .8s,opacity .8s}
+.present.open .lid,.present.open .bow{transform:translateY(-160px) rotate(-25deg);opacity:0}
+.present.open{animation:none}
+</style>
+<section class="screen hide" id="giftScreen">
+  <div>
+    <h2 class="grad">Access granted! 🎉</h2>
+    <p>Something's inside… tap the gift</p>
+    <button class="present" id="present" aria-label="Open the gift">
+      <span class="base"></span><span class="rib"></span><span class="lid"></span>
+      <svg class="bow" viewBox="0 0 90 44" aria-hidden="true"><ellipse cx="24" cy="22" rx="22" ry="14" fill="#7cc4f2"/><ellipse cx="66" cy="22" rx="22" ry="14" fill="#7cc4f2"/><circle cx="45" cy="26" r="10" fill="#5aa9dd"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- 3. MAIN PAGE -->
+<div id="party" class="hide">
+
+<style>
+.hero{position:relative;min-height:88vh;display:grid;place-items:center;text-align:center;padding:40px 16px;overflow:hidden}
+.hero h2{font-size:clamp(46px,12vw,96px);line-height:1;margin:0}
+.hero>div:not(.balloons){position:relative;z-index:2;pointer-events:none}
+.hero h2 span{display:inline-block;text-shadow:0 3px 0 rgb(29 24 56/.12);animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}}
+.hero .age{font-family:Fredoka,sans-serif;font-size:clamp(90px,26vw,190px);line-height:1;font-weight:700;margin:4px 0;-webkit-text-stroke:3px var(--purple);color:transparent;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.hero p{font-size:20px;color:var(--soft);margin:0}
+.balloons{position:absolute;inset:0;pointer-events:none}
+.bal{position:absolute;bottom:-160px;width:78px;height:96px;border-radius:50% 50% 48% 48%;pointer-events:auto;cursor:pointer;padding:0;animation:rise linear infinite;box-shadow:inset -10px -12px 0 rgb(0 0 0/.12)}
+.bal::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:70px;background:var(--soft);opacity:.5}
+@keyframes rise{to{transform:translateY(calc(-100vh - 260px)) rotate(8deg)}}
+.pop{position:absolute;font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;color:var(--purple);pointer-events:none;animation:popTxt 1.6s ease-out forwards;white-space:nowrap}
+@keyframes popTxt{from{transform:scale(.5)}20%{transform:scale(1.2)}to{transform:translateY(-60px);opacity:0}}
+.tip{position:absolute;bottom:18px;left:0;right:0;font-size:15px;color:var(--soft)}
+</style>
+<section class="hero">
+  <div class="balloons" id="balloons"></div>
+  <div>
+    <h2 id="bigTitle"></h2>
+    <div class="age">18</div>
+    <p>Happy Barkday, Daisy! Woof woof 🐾</p>
+  </div>
+  <div class="tip">Pop the balloons 🎈 then scroll down</div>
+</section>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.note{background:var(--card);border-radius:28px;padding:32px 26px;border:3px solid var(--sky);box-shadow:0 18px 50px rgb(20 184 166/.2);margin-bottom:56px}
+.note h3{font-size:30px;margin:0 0 14px;color:var(--teal)}
+#typed p{margin:0 0 16px;min-height:1em}
+#typed .cur::after{content:"|";color:var(--purple);animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{text-align:right;font-family:Fredoka,sans-serif;font-size:20px;opacity:0;transition:opacity 1s}
+.sign.show{opacity:1}
+.sign b{display:block;color:var(--purple);font-size:24px}
+</style>
+<section class="wrap">
+  <div class="note" id="noteCard">
+    <h3>Dear Daisy,</h3>
+    <div id="typed"></div>
+    <p class="sign" id="sign">Always remember the GOAT 🐐<b>Daniel Ildefonso-Bacilio</b></p>
+  </div>
+</section>
+
+<style>
+.cakeSec{text-align:center;margin-bottom:56px}
+.cakeSec h3{font-size:32px;margin:0 0 4px}
+.cakeSec p{color:var(--soft);margin:0 0 20px}
+.cake{position:relative;width:min(300px,86vw);margin:0 auto}
+.candles{display:flex;justify-content:center;gap:18px;height:90px;align-items:flex-end}
+.candle{background:none;padding:0;min-height:0;width:22px;height:90px;position:relative;border-radius:4px}
+.candle .stick{position:absolute;bottom:0;left:4px;width:14px;height:56px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--sky) 6px 12px)}
+.candle .flame{position:absolute;bottom:56px;left:2px;width:18px;height:28px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6b0,#ffb020 60%,#ff6a00);animation:flick .3s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes flick{to{transform:scaleY(1.15) rotate(3deg)}}
+.candle.out .flame{display:none}
+.candle.out::after{content:"";position:absolute;bottom:60px;left:8px;width:6px;height:22px;border-radius:3px;background:rgb(150 150 170/.5);animation:smoke 1.2s forwards}
+@keyframes smoke{to{transform:translateY(-30px);opacity:0}}
+.tier{border-radius:14px;margin:0 auto}
+.t1{width:78%;height:70px;background:var(--teal);position:relative}
+.t1::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(circle at 12px 0,#fff 12px,transparent 13px) 0 0/24px 22px repeat-x}
+.t2{width:100%;height:84px;background:var(--purple);margin-top:-4px;position:relative}
+.t2::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(circle at 12px 0,var(--sky) 12px,transparent 13px) 0 0/24px 22px repeat-x}
+.plate{height:14px;width:112%;margin-left:-6%;border-radius:10px;background:var(--line)}
+#wish{font-family:Fredoka,sans-serif;font-size:26px;color:var(--purple);min-height:40px;margin-top:18px}
+.again{background:var(--card);color:var(--purple);border:2px solid var(--line);margin-top:6px}
+</style>
+<section class="wrap cakeSec">
+  <h3 class="grad">Make a wish!</h3>
+  <p>Tap each candle to blow it out</p>
+  <div class="cake">
+    <div class="candles" id="candles"></div>
+    <div class="tier t1"></div><div class="tier t2"></div><div class="plate"></div>
+  </div>
+  <div id="wish" role="status"></div>
+  <button class="again hide" id="relight" type="button">Light them again</button>
+</section>
+
+<style>
+.music{text-align:center;margin-bottom:56px}
+.music h3{font-size:32px;margin:0 0 4px}
+.music p{color:var(--soft);margin:0 0 18px}
+.player{background:var(--card);border:3px solid var(--purple);border-radius:24px;padding:10px;box-shadow:0 18px 50px rgb(139 92 246/.2)}
+.player iframe{display:block;width:100%;height:380px;border:0;border-radius:14px}
+.spot{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:14px;background:var(--teal);color:#fff;font-family:Fredoka,sans-serif;font-weight:700;text-decoration:none}
+</style>
+<section class="wrap music">
+  <h3 class="grad">Our Blend 🎧</h3>
+  <p>Press play for the soundtrack</p>
+  <div class="player">
+    <iframe src="https://open.spotify.com/embed/playlist/37i9dQZF1EJDLHrQ2qd0MU?utm_source=generator" title="Our Spotify Blend" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  </div>
+  <a class="spot" href="https://open.spotify.com/playlist/37i9dQZF1EJDLHrQ2qd0MU">Open in Spotify</a>
+</section>
+
+<style>
+.photos{padding:0 0 70px}
+.photos h3{font-size:32px;text-align:center;margin:0 0 4px}
+.photos .sub{text-align:center;color:var(--soft);font-size:14px;margin:0 0 18px}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px max(16px,calc(50% - 380px)) 20px}
+.pic{flex:0 0 auto;width:220px;scroll-snap-align:center;background:#fff;padding:10px 10px 38px;border-radius:6px;box-shadow:0 10px 26px rgb(29 24 56/.2);transition:transform .3s}
+.pic:nth-child(odd){transform:rotate(-3deg)}.pic:nth-child(even){transform:rotate(2.5deg)}
+.pic:hover{transform:rotate(0) scale(1.05)}
+.ph{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-size:15px;text-align:center;padding:10px}
+.nav{display:flex;justify-content:center;gap:12px}
+.nav button{background:var(--card);color:var(--purple);border:2px solid var(--line);width:48px;padding:0}
+.bye{text-align:center;font-family:Fredoka,sans-serif;font-size:24px;padding:10px 16px 50px}
+</style>
+<section class="photos">
+  <h3 class="grad">Some memories</h3>
+  <p class="sub">Photos coming soon</p>
+  <div class="strip" id="strip"></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous photo">‹</button><button type="button" id="next" aria-label="Next photo">›</button></div>
+</section>
+<p class="bye grad">Don't be a stranger! 🐾</p>
+</div>
+</main>
+
+<script>
+{
+const cols=['#14b8a6','#8b5cf6','#7cc4f2'];
+const $=id=>document.getElementById(id);
+const pawSvg=c=>`<svg viewBox="0 0 40 40"><g fill="${c}"><ellipse cx="20" cy="27" rx="9" ry="8"/><circle cx="9" cy="16" r="4.5"/><circle cx="16" cy="9" r="4.5"/><circle cx="24" cy="9" r="4.5"/><circle cx="31" cy="16" r="4.5"/></g></svg>`;
+$('paws').innerHTML=Array.from({length:14},(_,i)=>`<div class="paw" style="left:${(i*37)%96}%;top:${(i*53)%92}%;animation-delay:${i*.6}s">${pawSvg(cols[i%3])}</div>`).join('');
+
+/* confetti */
+const cv=$('fx'),ctx=cv.getContext('2d');let bits=[],running=false;
+function burst(x=innerWidth/2,y=innerHeight/3,n=150){
+  cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,r:Math.random()*6+4,c:cols[i%3],a:Math.random()*6,s:Math.random()<.2});
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for(const b of bits){b.vy+=.35;b.vx*=.99;b.x+=b.vx;b.y+=b.vy;b.a+=.1;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.fillStyle=b.c;
+    if(b.s){ctx.beginPath();ctx.ellipse(0,3,b.r,b.r*.85,0,0,7);ctx.arc(-b.r,-b.r*.6,b.r*.45,0,7);ctx.arc(b.r,-b.r*.6,b.r*.45,0,7);ctx.arc(-b.r*.35,-b.r*1.2,b.r*.45,0,7);ctx.arc(b.r*.35,-b.r*1.2,b.r*.45,0,7);ctx.fill()}
+    else ctx.fillRect(-b.r/2,-b.r/4,b.r,b.r/2);ctx.restore()}
+  bits=bits.filter(b=>b.y<cv.height+40);
+  if(bits.length)requestAnimationFrame(tick);else running=false;
+}
+
+/* sound */
+let ac;
+function tone(f,t,d,type='triangle',vol=.18){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function audio(){try{ac=ac||new AudioContext();ac.resume()}catch(e){ac=null}return ac}
+function popSound(){if(audio())tone(900,ac.currentTime,.12,'square',.08)}
+function song(){
+  if(!audio())return;
+  const N={G:392,A:440,B:494,C:523,D:587,E:659,F:698,g:784};
+  const m=[['G',.75],['G',.25],['A',1],['G',1],['C',1],['B',2],['G',.75],['G',.25],['A',1],['G',1],['D',1],['C',2],['G',.75],['G',.25],['g',1],['E',1],['C',1],['B',1],['A',2],['F',.75],['F',.25],['E',1],['C',1],['D',1],['C',2.5]];
+  let t=ac.currentTime+.1;for(const[n,d]of m){tone(N[n],t,d*.36);t+=d*.38}
+}
+
+/* lock */
+const hints=['Every letter moved 3 steps forward in the alphabet. Move each one back 3 (D → A, E → B, F → C).','The first word is ALWAYS. Keep going!','Last hint: the last two words are THE GOAT 🐐'];
+let h=0;$('hintbtn').onclick=()=>{$('hint').textContent=hints[Math.min(h,2)];h++};
+const form=$('form');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('ans').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(v==='ALWAYSREMEMBERTHEGOAT'){
+    audio();if(ac)[523,659,784].forEach((f,i)=>tone(f,ac.currentTime+i*.12,.3));
+    $('lock').classList.add('hide');$('giftScreen').classList.remove('hide');$('back').classList.remove('hide');burst();
+  }else{
+    $('msg').style.color='#8b5cf6';$('msg').textContent=v?'Not quite. Try again!':'Type your answer first';
+    form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');
+  }
+});
+
+/* gift */
+$('present').onclick=()=>{
+  const p=$('present');if(p.classList.contains('open'))return;
+  p.classList.add('open');const r=p.getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+40,220);if(audio())tone(660,ac.currentTime,.5);
+  setTimeout(()=>{$('giftScreen').classList.add('hide');$('party').classList.remove('hide');scrollTo(0,0);startParty()},1100);
+};
+
+/* back */
+$('back').onclick=()=>{
+  $('party').classList.add('hide');$('giftScreen').classList.add('hide');$('back').classList.add('hide');
+  $('lock').classList.remove('hide');$('present').classList.remove('open');
+  $('ans').value='';$('msg').textContent='';$('hint').textContent='';h=0;scrollTo(0,0);
+};
+
+/* party */
+let started=false;
+function startParty(){
+  if(started){burst();return}started=true;
+  $('bigTitle').innerHTML=[...'Happy Birthday'].map((c,i)=>c===' '?' ':`<span style="animation-delay:${i*.08}s;color:${cols[i%3]}">${c}</span>`).join('');
+  burst(innerWidth*.2,innerHeight*.3);setTimeout(()=>burst(innerWidth*.8,innerHeight*.3),400);
+  balloons();
+  new IntersectionObserver((en,ob)=>{if(en[0].isIntersecting){ob.disconnect();typeNote()}},{threshold:.3}).observe($('noteCard'));
+}
+const words=['Woof!','18!','GOAT 🐐','Barkwoman','Happy Barkday!','Don’t be a stranger','Almost almost!','🐾🐾🐾'];
+let wi=0;
+function balloons(){
+  const box=$('balloons');
+  box.innerHTML=Array.from({length:9},(_,i)=>`<button class="bal" aria-label="Pop balloon" style="left:${5+i*10.5}%;background:${cols[i%3]};animation-duration:${9+(i%4)*2}s;animation-delay:${-(i*1.3)}s"></button>`).join('');
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('.bal');if(!b)return;
+    const r=b.getBoundingClientRect(),br=box.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,40);popSound();
+    const t=document.createElement('div');t.className='pop';t.textContent=words[wi++%words.length];
+    t.style.left=(r.left-br.left)+'px';t.style.top=(r.top-br.top)+'px';box.appendChild(t);setTimeout(()=>t.remove(),1600);
+    b.style.visibility='hidden';setTimeout(()=>{b.style.visibility='';b.style.animation='none';void b.offsetWidth;b.style.animation=''},2500);
+  });
+}
+const note=["You're finally the big 18, “Barkwoman.” Idk if you get the reference… almost almost!","I appreciate the friendship we have. You're a very hard worker, and I notice it every time I see you. And when I don't see you, it's probably because you're working! Or you might be chuddling lowkey.","This might be the last time we see each other after graduation, so don't be a stranger. It's a small world!"];
+function typeNote(){
+  const box=$('typed');let pi=0,ci=0,p;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){box.innerHTML=note.map(t=>`<p>${t}</p>`).join('');$('sign').classList.add('show');return}
+  (function step(){
+    if(pi>=note.length){p&&p.classList.remove('cur');$('sign').classList.add('show');return}
+    if(ci===0){p&&p.classList.remove('cur');p=document.createElement('p');p.className='cur';box.appendChild(p)}
+    p.textContent=note[pi].slice(0,++ci);
+    if(ci>=note[pi].length){pi++;ci=0;setTimeout(step,500)}else setTimeout(step,28);
+  })();
+}
+
+/* cake */
+const cn=$('candles');
+function light(){cn.innerHTML=Array.from({length:5},()=>`<button class="candle" aria-label="Blow out candle"><span class="stick"></span><span class="flame"></span></button>`).join('');$('wish').textContent='';$('relight').classList.add('hide')}
+light();
+cn.addEventListener('click',e=>{
+  const c=e.target.closest('.candle');if(!c||c.classList.contains('out'))return;
+  c.classList.add('out');if(audio())tone(220,ac.currentTime,.25,'sine',.1);
+  const left=cn.querySelectorAll('.candle:not(.out)').length;
+  $('wish').textContent=left?`${left} more…`:'';
+  if(!left){
+    $('wish').textContent='Wish made! Happy 18th, Daisy 💜';song();
+    const r=cn.getBoundingClientRect();burst(r.left+r.width/2,r.top,220);setTimeout(()=>burst(innerWidth/2,innerHeight/4),700);
+    $('relight').classList.remove('hide');
+  }
+});
+$('relight').onclick=light;
+
+/* photos */
+const grads=['linear-gradient(135deg,#14b8a6,#7cc4f2)','linear-gradient(135deg,#7cc4f2,#8b5cf6)','linear-gradient(135deg,#8b5cf6,#14b8a6)'];
+$('strip').innerHTML=[1,2,3,4,5,6].map(n=>`<div class="pic"><div class="ph" style="background:${grads[n%3]}">Photo ${n}</div></div>`).join('');
+const step=d=>$('strip').scrollBy({left:d*238,behavior:'smooth'});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if($('party').classList.contains('hide'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+}
+</script>
+</body>
+</html>
